@@ -26,22 +26,15 @@ This is the backend service for the UniMark Attendance System, providing APIs fo
    npm install
    ```
 
-3. Create a `.env` file in the root directory and add your environment variables:
+3. From `BackEnd/`, create a local `.env` file. Store the Firebase service-account file outside this repository and use an absolute path. Do not commit service-account files or environment files.
    ```env
    PORT=5000
    NODE_ENV=development
    
    # Firebase Admin SDK
-   FIREBASE_PROJECT_ID=your-project-id
-   FIREBASE_PRIVATE_KEY_ID=your-private-key-id
-   FIREBASE_PRIVATE_KEY=your-private-key
-   FIREBASE_CLIENT_EMAIL=your-client-email
-   FIREBASE_CLIENT_ID=your-client-id
-   FIREBASE_AUTH_URI=https://accounts.google.com/o/oauth2/auth
-   FIREBASE_TOKEN_URI=https://oauth2.googleapis.com/token
-   FIREBASE_AUTH_PROVIDER_X509_CERT_URL=https://www.googleapis.com/oauth2/v1/certs
-   FIREBASE_CLIENT_X509_CERT_URL=your-client-cert-url
-   
+   FIREBASE_SERVICE_ACCOUNT_PATH=/absolute/path/to/local-service-account.json
+   FIREBASE_STORAGE_BUCKET=your-firebase-storage-bucket
+
    # AWS Rekognition
    AWS_REGION=your-aws-region
    AWS_ACCESS_KEY_ID=your-access-key
@@ -56,6 +49,8 @@ This is the backend service for the UniMark Attendance System, providing APIs fo
    ```bash
    npm run dev
    ```
+
+For hosted production, set `NODE_ENV=production` and inject the service-account JSON through the deployment environment as `FIREBASE_SERVICE_ACCOUNT` (with `FIREBASE_STORAGE_BUCKET` kept separate). Do not include credentials in a deployment image, source code, or build logs.
 
 ## API Endpoints
 
