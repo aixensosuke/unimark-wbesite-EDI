@@ -28,33 +28,14 @@ This project is a collaborative effort to build a comprehensive college attendan
 - **Database**: MongoDB
 - **Version Control**: Git, GitHub
 
-## Installation
+## Preview the frontend
 
-1. Clone the repository:
-    ```bash
-    git clone https://github.com/yourusername/attendance-system.git
-    ```
-2. Navigate to the project directory:
-    ```bash
-    cd attendance-system
-    ```
-3. Install dependencies:
-    ```bash
-    npm install
-    ```
-4. Start the development server:
-    ```bash
-    npm start
-    ```
+From the repository root, run:
 
-## Contributing
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory FrontEnd
+```
 
-We welcome contributions from the community. Please read our [contributing guidelines](CONTRIBUTING.md) for more details.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the landing page. This serves the static files only. Signing in, recording attendance, and other backend features are not part of the preview. Use fictional data, not real student information. Some fonts and icons load from external sites.
 
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more information.
-
-## Contact
-
-For any questions or suggestions, please contact us at [email@example.com](mailto:email@example.com).
+The separate backend lives in [`BackEnd/`](BackEnd/). See [its setup notes](BackEnd/README.md) if you need to run the API.
