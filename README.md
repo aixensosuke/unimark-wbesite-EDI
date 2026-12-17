@@ -33,9 +33,9 @@ This project is a collaborative effort to build a comprehensive college attendan
 From the repository root, run:
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1 --directory FrontEnd
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the landing page. This serves the static files only. Signing in, recording attendance, and other backend features are not part of the preview. Use fictional data, not real student information. Some fonts and icons load from external sites.
+Open [http://127.0.0.1:8000/FrontEnd/](http://127.0.0.1:8000/FrontEnd/) for the landing page. Run this only on loopback for a local static preview. The app loads shared components from absolute `/FrontEnd/…` paths, so serving `FrontEnd/` as the root breaks the header and footer. Do not use this command to deploy the repository publicly. Signing in, recording attendance, and other backend features are not part of the preview. Use fictional data, not real student information. Some fonts and icons load from external sites.
 
 The separate backend lives in [`BackEnd/`](BackEnd/). See [its setup notes](BackEnd/README.md) if you need to run the API.
