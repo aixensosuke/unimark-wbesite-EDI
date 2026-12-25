@@ -19,6 +19,15 @@ const defaultSettings = {
     contentWidth: 'standard'
 };
 
+// Radio settings are limited to the values offered by the preferences page.
+const radioSettings = {
+    fontSize: ['normal', 'large', 'xlarge'],
+    letterSpacing: ['standard', 'wider', 'maximum'],
+    colorTheme: ['default', 'dark', 'light', 'yellowBlue'],
+    targetSize: ['standard', 'large', 'xlarge'],
+    contentWidth: ['standard', 'narrow', 'veryNarrow']
+};
+
 // Store for current settings
 let accessibilitySettings = {};
 
@@ -52,7 +61,19 @@ function initializeAccessibilitySettings() {
 function loadSettingsFromStorage() {
     try {
         const savedSettings = localStorage.getItem('accessibilitySettings');
-        return savedSettings ? JSON.parse(savedSettings) : {};
+        const parsed = savedSettings ? JSON.parse(savedSettings) : null;
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            return {};
+        }
+
+        // Old or corrupt storage must not break controls or produce invalid classes.
+        return Object.fromEntries(Object.keys(defaultSettings).flatMap(key => {
+            const value = parsed[key];
+            const valid = typeof defaultSettings[key] === 'boolean'
+                ? typeof value === 'boolean'
+                : radioSettings[key].includes(value);
+            return valid ? [[key, value]] : [];
+        }));
     } catch (error) {
         console.error('Error loading accessibility settings:', error);
         return {};
@@ -167,30 +188,19 @@ function updateUIControls() {
         }
     });
 
-    // Radio button groups
-    const radioGroups = {
-        fontSize: 'fontSize',
-        letterSpacing: 'letterSpacing',
-        colorTheme: 'colorTheme',
-        targetSize: 'targetSize',
-        contentWidth: 'contentWidth'
-    };
-
-    // Update radio buttons
-    Object.entries(radioGroups).forEach(([groupName, settingKey]) => {
-        const value = accessibilitySettings[settingKey];
-        const radioButton = document.getElementById(`${groupName}${capitalizeFirstLetter(value)}`);
-        if (radioButton) {
-            radioButton.checked = true;
-        }
-    });
+    // Match the HTML's name and value, not an inferred ID spelling.
+    for (const groupName of Object.keys(radioSettings)) {
+        getRadioButtons(groupName).forEach(radioButton => {
+            radioButton.checked = radioButton.value === accessibilitySettings[groupName];
+        });
+    }
 }
 
 /**
- * Helper function to capitalize first letter of a string
+ * Find radio controls in the preferences page.
  */
-function capitalizeFirstLetter(string) {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+function getRadioButtons(groupName) {
+    return document.querySelectorAll(`input[type="radio"][name="${groupName}"]`);
 }
 
 /**
@@ -242,28 +252,17 @@ function setupToggleSwitches() {
  * Set up radio button group event listeners
  */
 function setupRadioGroups() {
-    const radioGroups = {
-        fontSize: ['normal', 'large', 'xlarge'],
-        letterSpacing: ['standard', 'wider', 'maximum'],
-        colorTheme: ['default', 'dark', 'light', 'yellowBlue'],
-        targetSize: ['standard', 'large', 'xlarge'],
-        contentWidth: ['standard', 'narrow', 'veryNarrow']
-    };
-
-    Object.entries(radioGroups).forEach(([groupName, values]) => {
-        values.forEach(value => {
-            const radioButton = document.getElementById(`${groupName}${capitalizeFirstLetter(value)}`);
-            if (radioButton) {
-                radioButton.addEventListener('change', () => {
-                    if (radioButton.checked) {
-                        accessibilitySettings[groupName] = value;
-                        applyAllSettings();
-                        saveSettingsToStorage();
-                    }
-                });
-            }
+    for (const [groupName, values] of Object.entries(radioSettings)) {
+        getRadioButtons(groupName).forEach(radioButton => {
+            radioButton.addEventListener('change', () => {
+                if (radioButton.checked && values.includes(radioButton.value)) {
+                    accessibilitySettings[groupName] = radioButton.value;
+                    applyAllSettings();
+                    saveSettingsToStorage();
+                }
+            });
         });
-    });
+    }
 }
 
 /**
