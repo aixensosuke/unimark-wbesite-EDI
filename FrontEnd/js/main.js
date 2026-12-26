@@ -359,7 +359,8 @@ document.addEventListener('DOMContentLoaded', async () =>
   }
 
   // Smooth scrolling for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  // Keep explicit native fragment links functional without JavaScript.
+  document.querySelectorAll('a[href^="#"]:not([data-native-scroll])').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
       e.preventDefault();
       const target = document.querySelector(this.getAttribute('href'));

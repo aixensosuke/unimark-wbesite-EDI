@@ -54,12 +54,13 @@
                     <span>Sign in with Google</span>
                 </button>
             </div>
-            <div class="scroll-indicator">
-                <i class="fas fa-chevron-down"></i>
-            </div>
+            <a class="scroll-indicator" href="#key-features" data-native-scroll>
+                <span>Explore features</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </a>
         </section>
 
-        <section class="features">
+        <section class="features" id="key-features">
             <div class="container">
                 <h2>KEY FEATURES</h2>
                 <div class="features-grid">
@@ -197,10 +198,6 @@
             }
         });
 
-        // Smooth scroll for indicator
-        document.querySelector('.scroll-indicator')?.addEventListener('click', () => {
-            document.querySelector('.features')?.scrollIntoView({ behavior: 'smooth' });
-        });
     </script>
 </body>
 </html>
