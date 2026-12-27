@@ -336,44 +336,31 @@ function showNotification(message) {
 function setupModalFunctionality() {
     const helpButton = document.getElementById('accessibilityHelp');
     const helpModal = document.getElementById('accessibilityHelpModal');
-    
-    if (helpButton && helpModal) {
-        // Open modal when help button is clicked
-        helpButton.addEventListener('click', () => {
-            helpModal.style.display = 'block';
-            setTimeout(() => {
-                helpModal.classList.add('show');
-            }, 10);
-        });
+    if (!helpButton || !helpModal) return;
 
-        // Close modal when X is clicked
-        const closeButton = helpModal.querySelector('.close-modal');
-        if (closeButton) {
-            closeButton.addEventListener('click', closeHelpModal);
+    // The native modal makes the page behind it inert and handles Escape.
+    helpButton.addEventListener('click', () => {
+        if (!helpModal.open) helpModal.showModal();
+    });
+
+    const closeHelpModal = () => {
+        if (helpModal.open) helpModal.close();
+    };
+    helpModal.querySelector('.close-modal')?.addEventListener('click', closeHelpModal);
+
+    // The browser retargets backdrop clicks to the dialog. A click on the
+    // dialog's own border or scrollbar is still inside the panel.
+    helpModal.addEventListener('click', event => {
+        if (event.target !== helpModal) return;
+        const bounds = helpModal.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+            event.clientY < bounds.top || event.clientY >= bounds.bottom) {
+            closeHelpModal();
         }
+    });
 
-        // Close modal when clicking outside the content
-        helpModal.addEventListener('click', (event) => {
-            if (event.target === helpModal) {
-                closeHelpModal();
-            }
-        });
-
-        // Close modal with ESC key
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && helpModal.classList.contains('show')) {
-                closeHelpModal();
-            }
-        });
-    }
-
-    function closeHelpModal() {
-        const helpModal = document.getElementById('accessibilityHelpModal');
-        if (helpModal) {
-            helpModal.classList.remove('show');
-            setTimeout(() => {
-                helpModal.style.display = 'none';
-            }, 300);
-        }
-    }
-} 
+    // Restore focus for every close path, including native Escape/cancellation.
+    helpModal.addEventListener('close', () => {
+        if (!helpModal.open) helpButton.focus();
+    });
+}

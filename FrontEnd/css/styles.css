@@ -1441,6 +1441,65 @@ main {
     letter-spacing: 2px;
 }
 
+/* Accessibility Hub: keyboard-operable native help dialog. */
+#accessibilityHelpModal:not([open]) {
+    display: none;
+}
+
+#accessibilityHelpModal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(36rem, calc(100% - 2rem));
+    max-width: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 0;
+    border: 2px solid var(--color-text);
+    border-radius: 1rem;
+    background: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+#accessibilityHelpModal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+#accessibilityHelpModal .accessibility-help-content {
+    padding: clamp(1rem, 5vw, 2rem);
+}
+
+#accessibilityHelpModal .modal-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+#accessibilityHelpModal .modal-body h4 {
+    margin-top: 1rem;
+}
+
+#accessibilityHelpModal .close-modal {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 2px solid currentColor;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+#accessibilityHelpModal .close-modal:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}
+
 /* Enhanced Modal */
 .modal-overlay {
     position: fixed;
