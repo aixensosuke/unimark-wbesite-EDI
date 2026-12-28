@@ -86,8 +86,10 @@ function loadSettingsFromStorage() {
 function saveSettingsToStorage() {
     try {
         localStorage.setItem('accessibilitySettings', JSON.stringify(accessibilitySettings));
+        return true;
     } catch (error) {
         console.error('Error saving accessibility settings:', error);
+        return false;
     }
 }
 
@@ -242,7 +244,7 @@ function setupToggleSwitches() {
             control.addEventListener('change', () => {
                 accessibilitySettings[settingKey] = control.checked;
                 applyAllSettings();
-                saveSettingsToStorage();
+                reportPreferenceSave();
             });
         }
     });
@@ -258,7 +260,7 @@ function setupRadioGroups() {
                 if (radioButton.checked && values.includes(radioButton.value)) {
                     accessibilitySettings[groupName] = radioButton.value;
                     applyAllSettings();
-                    saveSettingsToStorage();
+                    reportPreferenceSave();
                 }
             });
         });
@@ -273,8 +275,7 @@ function setupActionButtons() {
     const saveButton = document.getElementById('saveAccessibilityPreferences');
     if (saveButton) {
         saveButton.addEventListener('click', () => {
-            saveSettingsToStorage();
-            showNotification('Preferences saved successfully!');
+            reportPreferenceSave();
         });
     }
 
@@ -286,48 +287,24 @@ function setupActionButtons() {
                 accessibilitySettings = { ...defaultSettings };
                 applyAllSettings();
                 updateUIControls();
-                saveSettingsToStorage();
-                showNotification('Settings have been reset to defaults.');
+                reportPreferenceSave('Default preferences saved.');
             }
         });
     }
 }
 
 /**
- * Show a temporary notification message
+ * Keep a visible and screen-reader-announced result next to the controls.
+ * Applying a preference to the current page is independent of saving it.
  */
-function showNotification(message) {
-    // Check if a notification container exists, or create one
-    let notificationContainer = document.querySelector('.notification-container');
-    if (!notificationContainer) {
-        notificationContainer = document.createElement('div');
-        notificationContainer.className = 'notification-container';
-        document.body.appendChild(notificationContainer);
+function reportPreferenceSave(successMessage = 'Preferences saved successfully.') {
+    const saved = saveSettingsToStorage();
+    const status = document.getElementById('accessibilitySaveStatus');
+    if (status) {
+        status.textContent = saved
+            ? successMessage
+            : 'Preferences updated on this page, but could not be saved. Changes may be lost when you reload.';
     }
-
-    // Create and add the notification
-    const notification = document.createElement('div');
-    notification.className = 'notification';
-    notification.innerHTML = `
-        <div class="notification-content">
-            <i class="fas fa-check-circle"></i>
-            <span>${message}</span>
-        </div>
-    `;
-    notificationContainer.appendChild(notification);
-
-    // Show the notification with animation
-    setTimeout(() => {
-        notification.classList.add('show');
-    }, 10);
-
-    // Remove the notification after a delay
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => {
-            notification.remove();
-        }, 300);
-    }, 3000);
 }
 
 /**

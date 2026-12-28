@@ -9,7 +9,7 @@ const source = readFileSync(path.join(__dirname, '../FrontEnd/js/accessibility.j
 
 // Load the actual page's input names, IDs, values and initial checked state.
 // A small DOM fixture models radio-group exclusivity and the browser's event API.
-function loadPage(initialStorage) {
+function loadPage(initialStorage, { blockWrites = false, confirmReset = true } = {}) {
     const controls = new Map();
     const classes = new Set();
     const documentEvents = new Map();
@@ -42,11 +42,23 @@ function loadPage(initialStorage) {
         controls.set(id, input);
     }
 
+    // Use the page's actual action button IDs and persistent status region.
+    const actions = new Map();
+    for (const match of template.matchAll(/<button\b[^>]*id="([^"]+)"[^>]*>/g)) {
+        if (!['saveAccessibilityPreferences', 'resetAccessibilityDefaults'].includes(match[1])) continue;
+        const listeners = new Map();
+        actions.set(match[1], {
+            addEventListener: (event, fn) => listeners.set(event, fn),
+            click: () => listeners.get('click')?.()
+        });
+    }
+    const status = template.includes('id="accessibilitySaveStatus"') ? { textContent: '' } : null;
     assert.ok(template.includes('src="js/accessibility.js"'));
     const document = {
         addEventListener: (event, fn) => documentEvents.set(event, fn),
         querySelector: selector => selector === '.accessibility-container' ? {} : null,
-        getElementById: id => controls.get(id) || null,
+        getElementById: id => controls.get(id) || actions.get(id) ||
+            (id === 'accessibilitySaveStatus' ? status : null),
         querySelectorAll(selector) {
             const name = selector.match(/^input\[type="radio"\]\[name="([^"]+)"\]$/)?.[1];
             return [...controls.values()].filter(input => input.type === 'radio' && input.name === name);
@@ -67,15 +79,20 @@ function loadPage(initialStorage) {
     };
     const localStorage = {
         getItem: key => storage.get(key) ?? null,
-        setItem: (key, value) => storage.set(key, value)
+        setItem: (key, value) => {
+            if (blockWrites) throw new Error('Storage writes disabled');
+            storage.set(key, value);
+        }
     };
-    vm.runInNewContext(source, { document, localStorage, console: { error() {} } });
+    vm.runInNewContext(source, { document, localStorage, confirm: () => confirmReset, console: { error() {} } });
     documentEvents.get('DOMContentLoaded')();
 
     return {
         checked: id => controls.get(id).checked,
         classes,
-        preferences: () => JSON.parse(storage.get('accessibilitySettings')),
+        preferences: () => JSON.parse(storage.get('accessibilitySettings') || '{}'),
+        status: () => status?.textContent,
+        click: id => actions.get(id).click(),
         select(id) {
             const input = controls.get(id);
             input.checked = true;
@@ -134,4 +151,50 @@ test('missing or malformed storage keeps usable defaults', () => {
         page.select('themeLight');
         assert.equal(page.preferences().colorTheme, 'light');
     }
+});
+
+
+test('save feedback has a persistent atomic live status region on the actual page', () => {
+    assert.match(template, /<p\b[^>]*id="accessibilitySaveStatus"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*>/);
+});
+
+test('automatic changes and explicit save report success when persistence succeeds', () => {
+    const page = loadPage();
+    page.select('themeDark');
+    assert.equal(page.status(), 'Preferences saved successfully.');
+    assert.equal(page.preferences().colorTheme, 'dark');
+    page.click('saveAccessibilityPreferences');
+    assert.equal(page.status(), 'Preferences saved successfully.');
+});
+
+test('failed storage writes still apply page choices without claiming they were saved', () => {
+    const page = loadPage(JSON.stringify({colorTheme: 'light'}), {blockWrites: true});
+    page.select('themeDark');
+    assert.ok(page.classes.has('theme-dark'));
+    assert.equal(page.preferences().colorTheme, 'light');
+    assert.match(page.status(), /could not be saved.*lost when you reload/i);
+    page.select('highContrast');
+    assert.ok(page.classes.has('high-contrast'));
+    assert.match(page.status(), /could not be saved/);
+    page.click('saveAccessibilityPreferences');
+    assert.match(page.status(), /could not be saved/);
+});
+
+test('reset reports its actual persistence result without changing the cancelled case', () => {
+    const initial = JSON.stringify({colorTheme: 'dark'});
+    const working = loadPage(initial);
+    working.click('resetAccessibilityDefaults');
+    assert.ok(working.classes.has('theme-default'));
+    assert.equal(working.preferences().colorTheme, 'default');
+    assert.equal(working.status(), 'Default preferences saved.');
+    const blocked = loadPage(initial, {blockWrites: true});
+    blocked.click('resetAccessibilityDefaults');
+    assert.ok(blocked.classes.has('theme-default'));
+    assert.equal(blocked.preferences().colorTheme, 'dark');
+    assert.match(blocked.status(), /could not be saved/);
+    const cancelled = loadPage(initial, {confirmReset: false});
+    cancelled.click('resetAccessibilityDefaults');
+    assert.ok(cancelled.classes.has('theme-dark'));
+    assert.equal(cancelled.preferences().colorTheme, 'dark');
+    assert.equal(cancelled.status(), '');
 });
