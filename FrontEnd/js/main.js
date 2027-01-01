@@ -99,7 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
         script.src = '/FrontEnd/js/cookie-manager.js';
         script.onload = () => {
             console.log('CookieManager script loaded');
-            window.cookieManager = new CookieManager();
+            // The script initializes and exports its own manager. Creating
+            // another instance here replaces it with an uninitialized object.
             initializeComponents();
         };
         document.head.appendChild(script);

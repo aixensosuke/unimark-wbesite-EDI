@@ -35,6 +35,16 @@ class CookieManager {
     
     init() {
         console.log('Initializing CookieManager...');
+
+        // The same script may be included directly or loaded by main.js.
+        // Install the modal stylesheet in either case, once per page.
+        const stylesheet = '/FrontEnd/css/cookie-consent.css';
+        if (!document.querySelector(`link[href="${stylesheet}"]`)) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = stylesheet;
+            document.head.appendChild(link);
+        }
         
         // Variable to track if initial check has completed
         this.initialCheckComplete = false;
